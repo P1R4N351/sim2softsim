@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sim2softsim"
+version = "0.1.0"
+description = "Read accessible SIM/USIM/ISIM EFs and emit NoModem/Onomondo SoftSIM TLV/FS profiles"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "GPL-3.0-or-later" }
+dependencies = [
+    "cryptography>=41",
+]
+
+[project.optional-dependencies]
+pcsc = ["pyscard>=2.0"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+sim2softsim = "sim2softsim.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["sim2softsim*"]
