@@ -53,8 +53,19 @@ files `0600` (`3F00/2FE2`, `3F00/7FF0/6F07`, `3F00/A001`, optional `3F00/A003`,
 - C parity verified against `jonathanmuller/NoModem`'s `ss_profile.c`,
   `s3_softsim.c`, `milenage_usim.c`, and `milenage.c` (`RES`/`CK`/`IK` match,
   15-digit and 6-digit IMSIs, `A001`/`A003`/`A004` byte-for-byte, `CRC32` reject).
-- **Not yet tested on physical hardware:** live PC/SC smartcard APDU exchange
-  and loading a generated profile onto a physical ESP32-S3 NoModem board.
+- **Physical ESP32-S3 SoftSIM load & TLV parity (verified 2026-12-30):**
+  In-memory `encode_profile()` output (`130` hex chars) matched the vaulted
+  Monogoto SoftSIM `nomodem_profile_hex` SHA-256 byte-for-byte
+  (`match_vault=True`, `roundtrip_ok=True`) and was loaded live in memory over
+  UART0 onto a physical ESP32-S3 (`SenseCAP Watcher`, `ota_2`) in both LTE
+  (`WATCHER_TX_SOFTSIM_OK len=130`) and 5G NR (`WATCHER_NR_SOFTSIM_OK len=130`)
+  runs with zero secrets written to flash or logs.
+- **Runtime UART SoftSIM Loader (`sim2softsim/uart_load.py`):**
+  Validates a 130-char Onomondo/NoModem TLV strictly from `stdin` or an
+  environment variable (`--env`), never argv or disk, emits an optional
+  command prefix (`--prefix "sim "`), and includes `redact_line()` to strip
+  accidental echoes of `IMSI`/`ICCID`/`OPc`/`Ki` from serial logs.
+- **Not yet tested on physical hardware:** live PC/SC smartcard APDU exchange.
 
 ## License
 
@@ -62,5 +73,3 @@ files `0600` (`3F00/2FE2`, `3F00/7FF0/6F07`, `3F00/A001`, optional `3F00/A003`,
 Osmocom `libosmocore` `src/gsm/comp128.c` and `src/gsm/comp128v23.c`
 (`GPL-2.0+`); SoftSIM TLV/FS layout matches Onomondo `ss_profile.c`
 (`GPL-3.0-only`).
-
-Credits: PiSCES - The Piranesi-Satraj Composite Expert System
